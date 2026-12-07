@@ -168,7 +168,7 @@ h2 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.15; font-weight: 800; m
 .modal.aberto { display: flex; }
 .mcaixa { background: #fff; border-radius: 22px; width: min(1000px, 100%); box-shadow: 0 30px 70px rgba(0,0,0,.3); overflow: hidden; }
 .mtopo { display: grid; grid-template-columns: 340px 1fr; gap: 28px; padding: 28px; }
-.mfoto { background: var(--fundo); border-radius: 16px; height: 300px; display: flex; align-items: center; justify-content: center; }
+.mfoto { background: var(--fundo); border-radius: 16px; height: 360px; display: flex; align-items: center; justify-content: center; }
 .mfoto .sp, .mfoto .ft-img { height: calc(100% - 30px); }
 .mfoto .ft-img { max-width: calc(100% - 30px); object-fit: contain; mix-blend-mode: multiply; }
 .mtag { display: inline-block; background: var(--amarelo); color: #2b2205; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
@@ -652,6 +652,7 @@ function codigo(p) {
 }
 const linkZap = msg => "https://wa.me/" + LOJA.whatsapp + "?text=" + encodeURIComponent(msg);
 const msgGeral = "Olá! Vi o catálogo da MOP Auto Peças e gostaria de um orçamento.";
+const fotoG = (p, im) => { im = im || p.i; return Array.isArray(im) ? `<div class="sp" role="img" aria-label="${esc(p.l + " " + codigo(p))}" style="background-image:url(fotos/g/${im[0]}-${Math.floor(im[1] / 8)}.webp),url(fotos/lote-${String(im[0]).padStart(2, "0")}.webp);background-size:800% 100%,800% 500%;background-position:${(im[1] % 8) * 100 / 7}% 0,${(im[1] % 8) * 100 / 7}% ${Math.floor(im[1] / 8) * 100 / 4}%"></div>` : foto(Object.assign({}, p, { i: im })); };
 const foto = (p, extra) => typeof p.i === "string" ? `<img class="ft-img" src="${p.i}" alt="${esc(p.l + " " + codigo(p))}" loading="lazy" style="${extra || ""}">` : p.i ? `<div class="sp" role="img" aria-label="${esc(p.l + " " + codigo(p))}" style="background-image:url(fotos/lote-${String(p.i[0]).padStart(2, "0")}.webp);background-position:${(p.i[1] % 8) * 100 / 7}% ${Math.floor(p.i[1] / 8) * 100 / 4}%${extra || ""}"></div>` : "";
 
 PECAS.forEach(p => {
@@ -781,7 +782,7 @@ async function abreDetalhes(p) {
   mcaixa.innerHTML = `<button type="button" class="fechar" id="fechar" aria-label="Fechar detalhes">✕</button>
     <div class="mtopo">
       <div>
-        <div class="mfoto" id="mfoto">${foto(p)}</div>
+        <div class="mfoto" id="mfoto">${fotoG(p)}</div>
         ${p.g && p.g.length ? `<div class="mthumbs">${[p.i, ...p.g].map((im, n) => `<button type="button" class="mth${n ? "" : " on"}" data-n="${n}" aria-label="Foto ${n + 1}">${foto(Object.assign({}, p, { i: im }))}</button>`).join("")}</div>` : ""}
       </div>
       <div>
@@ -795,7 +796,7 @@ async function abreDetalhes(p) {
     </div>
     ${ap ? `<div class="msec"><h4>Aplicação${p.ap && p.ap.length ? " detalhada (" + p.ap.length + ")" : ""}</h4>${ap}</div>` : ""}
     ${tabSim ? `<div class="msec"><h4>Produtos similares${p.s && p.s.length ? "" : " / códigos originais"}</h4>${tabSim}</div>` : ""}`;
-  modal.classList.add("aberto"); document.body.classList.add("travado");
+  modal._p = p; modal.classList.add("aberto"); document.body.classList.add("travado");
   document.getElementById("fechar").focus();
 }
 function fechaDetalhes() { modal.classList.remove("aberto"); document.body.classList.remove("travado"); }
@@ -803,7 +804,7 @@ modal.addEventListener("click", e => {
   if (e.target === modal || e.target.closest("#fechar")) return fechaDetalhes();
   const th = e.target.closest(".mth"); if (!th) return;
   modal.querySelectorAll(".mth").forEach(b => b.classList.toggle("on", b === th));
-  document.getElementById("mfoto").innerHTML = th.innerHTML;
+  const pp = modal._p; document.getElementById("mfoto").innerHTML = pp ? fotoG(pp, [pp.i, ...(pp.g || [])][+th.dataset.n]) : th.innerHTML;
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") fechaDetalhes(); });
 document.getElementById("grade").addEventListener("click", e => {
