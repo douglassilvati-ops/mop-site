@@ -120,6 +120,27 @@ h2 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.15; font-weight: 800; m
 .chip[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: #fff; }
 .chip .n { opacity: .65; margin-left: 4px; font-variant-numeric: tabular-nums; }
 .sel { font: inherit; font-size: 14px; font-weight: 500; padding: 7px 34px 7px 14px; border-radius: 999px; border: 1.5px solid var(--linha); background: #fff; color: var(--texto); }
+.sels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+.campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cb { position: relative; }
+.sels .cb .sel { cursor: text; }
+.sels .cb .sel::placeholder { color: var(--texto); opacity: 1; }
+.cb-lista { position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--linha); border-radius: 14px; box-shadow: 0 12px 32px rgba(20,35,60,.16); max-height: 300px; overflow-y: auto; }
+.cb-lista[hidden] { display: none; }
+.cb-lista li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 9px; cursor: pointer; font-size: 14.5px; }
+.cb-lista li .n { color: var(--suave); font-variant-numeric: tabular-nums; font-size: 13px; }
+.cb-lista li.foco, .cb-lista li:hover { background: var(--azul-claro); color: var(--azul); }
+.cb-lista li[aria-selected="true"] { font-weight: 600; color: var(--azul); }
+.cb-lista li.vazio-cb { color: var(--suave); cursor: default; background: none; }
+.cb-lista mark { background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.campo > label, .campo > span { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--suave); padding-left: 4px; }
+.sels .sel { width: 100%; padding: 11px 38px 11px 16px; font-size: 15px; appearance: none; -webkit-appearance: none; cursor: pointer; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23305187' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 16px center; text-overflow: ellipsis; }
+.sels .sel:focus { border-color: var(--azul); outline: none; box-shadow: 0 0 0 4px rgba(48,81,135,.14); }
+.sels .sel.on { border-color: var(--azul); background-color: var(--azul-claro); color: var(--azul); font-weight: 600; }
+.limpar { font: inherit; font-size: 14px; font-weight: 600; color: var(--azul); background: none; border: 0; padding: 12px 6px; cursor: pointer; white-space: nowrap; }
+.limpar:hover { text-decoration: underline; }
+.limpar[hidden] { display: none; }
+@media (max-width: 760px) { .sels { grid-template-columns: 1fr 1fr; } .sels .campo:first-child { grid-column: 1 / -1; } .limpar { grid-column: 1 / -1; justify-self: start; padding: 2px 4px; } }
 .ativo { display: inline-flex; align-items: center; gap: 8px; background: var(--amarelo); color: #2b2205; font-weight: 600; font-size: 13.5px; padding: 6px 8px 6px 14px; border-radius: 999px; border: 0; cursor: pointer; font-family: var(--fonte); }
 .ativo span { background: rgba(0,0,0,.12); border-radius: 999px; width: 20px; height: 20px; display: grid; place-items: center; font-size: 12px; }
 .ativo[hidden] { display: none; }
@@ -397,12 +418,11 @@ footer { background: var(--rodape); color: #b9c3d1; padding: 56px 0 24px; font-s
         <svg><use href="#lupa"/></svg>
         <input id="q" type="search" placeholder="Busque por carro, peça ou código (ex.: Gol, chave de seta, 8076, 102.1216)" autocomplete="off">
       </label>
-      <div class="linha-f rola"><span class="rot">Marca da peça</span><span id="fabs" class="linha-f" role="group" aria-label="Filtrar por marca da peça"></span></div>
-      <div class="linha-f rola" id="chips" role="group" aria-label="Filtrar por linha de produto"></div>
-      <div class="linha-f">
-        <label class="rot" for="marca">Montadora</label>
-        <select id="marca" class="sel"><option value="">Todas</option></select>
-        <button type="button" class="ativo" id="ativo" hidden></button>
+      <div class="sels">
+        <div class="campo"><label for="cbGrupo">Tipo de peça</label><div class="cb"><input id="cbGrupo" class="sel" type="text" placeholder="Todos" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lsGrupo"><ul class="cb-lista" id="lsGrupo" role="listbox" hidden></ul></div></div>
+        <div class="campo"><label for="cbFab">Marca da peça</label><div class="cb"><input id="cbFab" class="sel" type="text" placeholder="Todas" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lsFab"><ul class="cb-lista" id="lsFab" role="listbox" hidden></ul></div></div>
+        <div class="campo"><label for="cbMont">Montadora</label><div class="cb"><input id="cbMont" class="sel" type="text" placeholder="Todas" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lsMont"><ul class="cb-lista" id="lsMont" role="listbox" hidden></ul></div></div>
+        <button type="button" class="limpar" id="limpar" hidden>✕ Limpar filtros</button>
       </div>
     </div>
 
@@ -705,33 +725,67 @@ document.getElementById("listaMarcas").addEventListener("click", e => {
 });
 
 /* Filtros do catálogo */
-const fabEl = document.getElementById("fabs"), chipsEl = document.getElementById("chips");
-function desenhaFiltros() {
-  fabEl.innerHTML = ["", ...FABRICANTES.map(f => f.m)].map(f => {
-    const n = PECAS.filter(p => (!f || p.m === f) && passaGrupo(p)).length;
-    return `<button type="button" class="chip" data-fab="${esc(f)}" aria-pressed="${f === fabAtivo}">${f ? esc(f) : "Todas"}<span class="n">${n}</span></button>`;
-  }).join("");
-  const linhas = LINHAS.filter(l => PECAS.some(p => p.l === l && base(p)));
-  chipsEl.innerHTML = ["Todas", ...linhas].map(c => {
-    const n = PECAS.filter(p => base(p) && (c === "Todas" || p.l === c)).length;
-    return `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === catAtiva}">${c === "Todas" ? "Todas as linhas" : esc(c)}<span class="n">${n}</span></button>`;
-  }).join("");
-  const at = document.getElementById("ativo");
-  at.hidden = !grupo;
-  if (grupo) at.innerHTML = `Categoria: ${esc(grupo.n)} <span aria-hidden="true">✕</span>`;
-}
-fabEl.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; fabAtivo = b.dataset.fab; catAtiva = "Todas"; limite = 24; atualiza(); });
-chipsEl.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; catAtiva = b.dataset.cat; limite = 24; atualiza(); });
-document.getElementById("ativo").addEventListener("click", () => { grupo = null; catAtiva = "Todas"; limite = 24; atualiza(); });
-const selMarca = document.getElementById("marca");
-const contaMarca = {};
-PECAS.forEach(p => p.b.forEach(b => contaMarca[b] = (contaMarca[b] || 0) + 1));
-Object.keys(contaMarca).sort((a, b) => a.localeCompare(b, "pt")).forEach(m => {
-  const o = document.createElement("option"); o.value = m; o.textContent = `${m} (${contaMarca[m]})`; selMarca.appendChild(o);
-});
-selMarca.addEventListener("change", () => { marcaAtiva = selMarca.value; limite = 24; atualiza(); });
+const btLimpar = document.getElementById("limpar");
+const NOGRUPO = new Set(GRUPOS.flatMap(g => g.l || []));
+const OUTRAS = LINHAS.filter(l => !NOGRUPO.has(l) && PECAS.some(p => p.l === l));
+if (OUTRAS.length) GRUPOS.push({ n: "Outras peças", l: OUTRAS });
+const GRUPOS_F = GRUPOS.map((g, k) => [g, k]).sort((a, b) => a[0].n.localeCompare(b[0].n, "pt"));
+const CORRIGE = { "Fford": "Ford", "Citröen": "Citroën" };
+PECAS.forEach(p => { p.b = [...new Set(p.b.map(b => CORRIGE[b] || b))]; p.a.forEach(x => x[0] = CORRIGE[x[0]] || x[0]); });
+const NOME_MONT = { VW: "Volkswagen (VW)", GM: "Chevrolet (GM)", Mercedes: "Mercedes-Benz" };
+const nomeMont = m => NOME_MONT[m] || m;
+const MONTADORAS = [...new Set(PECAS.flatMap(p => p.b))].sort((a, b) => a.localeCompare(b, "pt"));
+const porMont = p => !marcaAtiva || p.b.includes(marcaAtiva);
 const q = document.getElementById("q");
-q.addEventListener("input", () => { limite = 24; desenha(); });
+function combo(id, opcoes, atual, escolhe) {
+  const inp = document.getElementById(id), ls = inp.nextElementSibling;
+  let itens = [], foco = -1;
+  const mostra = () => { inp.value = atual().t; inp.classList.toggle("on", !!atual().v); };
+  function abre() {
+    const termo = semAcento(inp.value.trim());
+    const filtra = termo && termo !== semAcento(atual().t);
+    itens = opcoes().filter(o => !filtra || semAcento(o.t).includes(termo));
+    foco = filtra && itens.length ? (itens[0].v === "" && itens.length > 1 ? 1 : 0) : -1;
+    desenhaLista(filtra ? termo : "");
+    ls.hidden = false; inp.setAttribute("aria-expanded", "true");
+  }
+  function desenhaLista(termo) {
+    const marca = t => { if (!termo) return esc(t); const s = semAcento(t), i = s.indexOf(termo); return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + termo.length)) + "</mark>" + esc(t.slice(i + termo.length)); };
+    ls.innerHTML = itens.length ? itens.map((o, k) => `<li role="option" data-k="${k}" class="${k === foco ? "foco" : ""}" aria-selected="${o.v === atual().v}"><span>${marca(o.t)}</span>${o.n != null ? `<span class="n">${o.n}</span>` : ""}</li>`).join("") : `<li class="vazio-cb">Nada encontrado</li>`;
+    const f = ls.querySelector(".foco"); if (f) f.scrollIntoView({ block: "nearest" });
+  }
+  function fecha() { ls.hidden = true; inp.setAttribute("aria-expanded", "false"); mostra(); }
+  function pega(o) { fecha(); escolhe(o.v); limite = 24; atualiza(); inp.blur(); }
+  inp.addEventListener("focus", () => { inp.select(); abre(); });
+  inp.addEventListener("click", () => { if (ls.hidden) abre(); });
+  inp.addEventListener("input", abre);
+  inp.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (ls.hidden) abre(); if (!itens.length) return; foco = (foco + (e.key === "ArrowDown" ? 1 : -1) + itens.length) % itens.length; desenhaLista(semAcento(inp.value.trim()) === semAcento(atual().t) ? "" : semAcento(inp.value.trim())); }
+    else if (e.key === "Enter") { e.preventDefault(); if (itens[foco]) pega(itens[foco]); else if (itens.length === 1) pega(itens[0]); }
+    else if (e.key === "Escape") { fecha(); inp.blur(); }
+  });
+  inp.addEventListener("blur", () => setTimeout(fecha, 150));
+  ls.addEventListener("mousedown", e => { const li = e.target.closest("li[data-k]"); if (!li) return; e.preventDefault(); pega(itens[+li.dataset.k]); });
+  return mostra;
+}
+const cbs = [
+  combo("cbGrupo",
+    () => [{ v: "", t: "Todos" }, ...GRUPOS_F.map(([g, k]) => ({ v: String(k), t: g.n, n: PECAS.filter(p => (g.pesada ? p.p : g.l.includes(p.l)) && (!fabAtivo || p.m === fabAtivo) && porMont(p)).length })).filter(o => o.n)],
+    () => grupo ? { v: String(GRUPOS.indexOf(grupo)), t: grupo.n } : { v: "", t: "" },
+    v => { grupo = v === "" ? null : GRUPOS[+v]; catAtiva = "Todas"; }),
+  combo("cbFab",
+    () => [{ v: "", t: "Todas" }, ...FABRICANTES.map(f => ({ v: f.m, t: f.m, n: PECAS.filter(p => p.m === f.m && passaGrupo(p) && porMont(p)).length })).filter(o => o.n)],
+    () => ({ v: fabAtivo, t: fabAtivo }),
+    v => { fabAtivo = v; catAtiva = "Todas"; }),
+  combo("cbMont",
+    () => [{ v: "", t: "Todas" }, ...MONTADORAS.map(m => ({ v: m, t: nomeMont(m), n: PECAS.filter(p => p.b.includes(m) && (!fabAtivo || p.m === fabAtivo) && passaGrupo(p)).length })).filter(o => o.n)],
+    () => ({ v: marcaAtiva, t: marcaAtiva ? nomeMont(marcaAtiva) : "" }),
+    v => { marcaAtiva = v; })
+];
+const temFiltro = () => !!(grupo || fabAtivo || marcaAtiva || q.value.trim());
+function desenhaFiltros() { cbs.forEach(m => m()); btLimpar.hidden = !temFiltro(); }
+btLimpar.addEventListener("click", () => { grupo = null; fabAtivo = ""; marcaAtiva = ""; catAtiva = "Todas"; q.value = ""; limite = 24; atualiza(); });
+q.addEventListener("input", () => { limite = 24; desenha(); btLimpar.hidden = !temFiltro(); });
 document.getElementById("mais").addEventListener("click", () => { limite += 24; desenha(); });
 
 /* Cartões */
@@ -812,9 +866,22 @@ document.getElementById("grade").addEventListener("click", e => {
   const p = PORK[b.dataset.k]; if (p) abreDetalhes(p);
 });
 
+const PARADAS = new Set(["de", "do", "da", "dos", "das", "para", "pra", "p/", "com", "e", "o", "a", "no", "na", "em"]);
+const SINON = { volkswagen: "vw", volks: "vw", chevrolet: "gm", chevrolete: "gm", "mercedes-benz": "mercedes", benz: "mercedes", citroen: "citroen" };
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const acha = (p, t) => p.busca.includes(t) || (SINON[t] && p.busca.includes(SINON[t])) || (t.length > 4 && t.endsWith("s") && p.busca.includes(t.slice(0, -1)));
+function nota(p, t) {
+  const tt = SINON[t] || t, re = new RegExp("(^|[^a-z0-9])" + reEsc(tt) + "($|[^a-z0-9])"), ini = new RegExp("(^|[^a-z0-9])" + reEsc(tt));
+  const linha = semAcento(p.l + " " + (p.d || ""));
+  return (ini.test(linha) ? 4 : 0) + (re.test(p.busca) ? 2 : ini.test(p.busca) ? 1 : 0);
+}
 function desenha() {
-  const termos = semAcento(q.value.trim()).split(/\s+/).filter(Boolean);
-  const lista = PECAS.filter(p => base(p) && (catAtiva === "Todas" || p.l === catAtiva) && termos.every(t => p.busca.includes(t)));
+  const termos = semAcento(q.value.trim()).split(/[\s,;]+/).filter(t => t && !PARADAS.has(t));
+  let lista = PECAS.filter(p => base(p) && (catAtiva === "Todas" || p.l === catAtiva) && termos.every(t => acha(p, t)));
+  if (termos.length) {
+    const pts = new Map(lista.map(p => [p, termos.reduce((s, t) => s + nota(p, t), 0)]));
+    lista = lista.map((p, k) => [p, k]).sort((a, b) => pts.get(b[0]) - pts.get(a[0]) || a[1] - b[1]).map(x => x[0]);
+  }
   document.getElementById("contagem").textContent = lista.length === 1 ? "1 peça encontrada" : lista.length.toLocaleString("pt-BR") + " peças encontradas";
   const grade = document.getElementById("grade"), mais = document.getElementById("mais");
   if (!lista.length) {
