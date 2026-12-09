@@ -388,8 +388,8 @@ footer { background: var(--rodape); color: #b9c3d1; padding: 56px 0 24px; font-s
 </svg></a>
     <nav class="menu" aria-label="Seções">
       <a href="#inicio">Início</a>
-      <a href="#categorias">Categorias</a>
       <a href="#catalogo">Catálogo</a>
+      <a href="#categorias">Categorias</a>
       <a href="#marcas">Marcas</a>
       <a href="#localizacao">Localização</a>
       <a href="#contato">Contato</a>
@@ -420,18 +420,7 @@ footer { background: var(--rodape); color: #b9c3d1; padding: 56px 0 24px; font-s
   </div>
 </div>
 
-<section class="cinza" id="categorias">
-  <div class="wrap">
-    <div class="centro">
-      <p class="olho">Categorias</p>
-      <h2>Encontre a peça elétrica<br>que você precisa</h2>
-      <p class="intro">Sensores, chicotes, eletroventiladores, chaves de seta, interruptores, lâmpadas e muito mais, para linha leve e pesada.</p>
-    </div>
-    <div class="cats" id="cats"></div>
-  </div>
-</section>
-
-<section id="catalogo">
+<section class="cinza" id="catalogo">
   <div class="wrap">
     <div class="cat-topo">
       <div>
@@ -458,6 +447,17 @@ footer { background: var(--rodape); color: #b9c3d1; padding: 56px 0 24px; font-s
     <p class="contagem" id="contagem" aria-live="polite"></p>
     <div class="grade" id="grade"></div>
     <div class="mais-wrap"><button type="button" class="btn btn-contorno" id="mais">Mostrar mais peças</button></div>
+  </div>
+</section>
+
+<section id="categorias">
+  <div class="wrap">
+    <div class="centro">
+      <p class="olho">Categorias</p>
+      <h2>Encontre a peça elétrica<br>que você precisa</h2>
+      <p class="intro">Sensores, chicotes, eletroventiladores, chaves de seta, interruptores, lâmpadas e muito mais, para linha leve e pesada.</p>
+    </div>
+    <div class="cats" id="cats"></div>
   </div>
 </section>
 
@@ -621,7 +621,7 @@ footer { background: var(--rodape); color: #b9c3d1; padding: 56px 0 24px; font-s
       </div>
       <div>
         <h4>Links rápidos</h4>
-        <ul><li><a href="#inicio">Início</a></li><li><a href="#categorias">Categorias</a></li><li><a href="#catalogo">Catálogo</a></li><li><a href="#marcas">Marcas</a></li><li><a href="#localizacao">Localização</a></li></ul>
+        <ul><li><a href="#inicio">Início</a></li><li><a href="#catalogo">Catálogo</a></li><li><a href="#categorias">Categorias</a></li><li><a href="#marcas">Marcas</a></li><li><a href="#localizacao">Localização</a></li></ul>
       </div>
       <div>
         <h4>Contato</h4>
@@ -946,6 +946,16 @@ function nota(p, t) {
   const linha = semAcento(p.l + " " + (p.d || ""));
   return (ini.test(linha) ? 4 : 0) + (re.test(p.busca) ? 2 : ini.test(p.busca) ? 1 : 0);
 }
+let VITRINE = null;
+function vitrine() {
+  if (VITRINE) return VITRINE;
+  const emb = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const por = new Map();
+  emb([...PECAS]).forEach(p => { const k = p.l; if (!por.has(k)) por.set(k, []); por.get(k).push(p); });
+  const filas = emb([...por.values()]), out = [];
+  while (filas.length) for (let i = 0; i < filas.length; i++) { out.push(filas[i].shift()); if (!filas[i].length) filas.splice(i--, 1); }
+  return VITRINE = out;
+}
 function desenha() {
   const termos = semAcento(q.value.trim()).split(/[\s,;]+/).filter(t => t && !PARADAS.has(t));
   let lista = PECAS.filter(p => base(p) && (catAtiva === "Todas" || p.l === catAtiva) && termos.every(t => acha(p, t)));
@@ -953,6 +963,7 @@ function desenha() {
     const pts = new Map(lista.map(p => [p, termos.reduce((s, t) => s + nota(p, t), 0)]));
     lista = lista.map((p, k) => [p, k]).sort((a, b) => pts.get(b[0]) - pts.get(a[0]) || a[1] - b[1]).map(x => x[0]);
   }
+  else if (lista.length === PECAS.length) lista = vitrine();
   document.getElementById("contagem").textContent = lista.length === 1 ? "1 peça encontrada" : lista.length.toLocaleString("pt-BR") + " peças encontradas";
   const grade = document.getElementById("grade"), mais = document.getElementById("mais");
   if (!lista.length) {
