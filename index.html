@@ -950,11 +950,14 @@ let VITRINE = null;
 function vitrine() {
   if (VITRINE) return VITRINE;
   const emb = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const por = new Map();
-  emb([...PECAS]).forEach(p => { const k = p.l; if (!por.has(k)) por.set(k, []); por.get(k).push(p); });
-  const filas = emb([...por.values()]), out = [];
-  while (filas.length) for (let i = 0; i < filas.length; i++) { out.push(filas[i].shift()); if (!filas[i].length) filas.splice(i--, 1); }
-  return VITRINE = out;
+  const rodizio = lista => { const por = new Map(); emb([...lista]).forEach(p => { if (!por.has(p.l)) por.set(p.l, []); por.get(p.l).push(p); }); const filas = emb([...por.values()]), out = []; while (filas.length) for (let i = 0; i < filas.length; i++) { out.push(filas[i].shift()); if (!filas[i].length) filas.splice(i--, 1); } return out; };
+  /* só 3 lotes de fotos na abertura, de marcas diferentes e com mais variedade de peças, pra carregar rápido */
+  const lotes = new Map();
+  PECAS.forEach(p => { if (!p.i) return; const k = p.i[0]; if (!lotes.has(k)) lotes.set(k, { m: p.m, ls: new Set(), ps: [] }); const L = lotes.get(k); L.ls.add(p.l); L.ps.push(p); });
+  const bons = emb([...lotes.values()].filter(L => L.ls.size >= 4)), esc = [], marcas = new Set();
+  for (const L of bons) { if (esc.length >= 3) break; if (!marcas.has(L.m)) { esc.push(L); marcas.add(L.m); } }
+  const topo = rodizio(esc.flatMap(L => L.ps)), set = new Set(topo);
+  return VITRINE = topo.concat(rodizio(PECAS.filter(p => !set.has(p))));
 }
 function desenha() {
   const termos = semAcento(q.value.trim()).split(/[\s,;]+/).filter(t => t && !PARADAS.has(t));
