@@ -898,7 +898,8 @@ async function abreDetalhes(p) {
   const apRows = p.ap || (p.z ? APLIC[p.c] : null);
   p = Object.assign({}, p, { ap: apRows });
   const ap = (p.ap && p.ap.length) ? `<div class="tb-wrap"><table class="tb ap"><thead><tr><th>Montadora</th><th>Veículo</th><th>Modelo</th><th>Motor</th><th>Anos</th></tr></thead><tbody>${p.ap.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc([r[3], r[4]].filter(z => z && z !== "-").join(" · "))}</td><td>${esc(r[5] ? r[5] + (r[6] && r[6] !== r[5] ? "–" + r[6] : "") : "")}</td></tr>`).join("")}</tbody></table></div>` : listaAplic;
-  const simil = (p.s && p.s.length) ? p.s : p.o.map(o => ["Original", o]);
+  const simil = (p.s && p.s.length) ? p.s : [];
+  const tabOrig = p.o.length ? `<table class="tb">${p.o.map(o => `<tr><th>Original</th><td class="cod">${esc(o)}</td></tr>`).join("")}</table>` : "";
   const tabSim = simil.length ? `<table class="tb">${simil.map(([b, c]) => `<tr><th>${esc(b)}</th><td class="cod">${esc(c)}</td></tr>`).join("")}</table>` : "";
   const extras = [p.k.length ? `<p style="margin:8px 0 0;color:var(--suave)">${p.k.map(esc).join("<br>")}</p>` : "", p.f.length ? `<p style="margin:8px 0 0;color:var(--suave)"><b>Combustível:</b> ${esc(p.f.join(", "))}</p>` : ""].join("");
   mcaixa.innerHTML = `<button type="button" class="fechar" id="fechar" aria-label="Fechar detalhes">✕</button>
@@ -917,7 +918,8 @@ async function abreDetalhes(p) {
       </div>
     </div>
     ${ap ? `<div class="msec"><h4>Aplicação${p.ap && p.ap.length ? " detalhada (" + p.ap.length + ")" : ""}</h4>${ap}</div>` : ""}
-    ${tabSim ? `<div class="msec"><h4>Produtos similares${p.s && p.s.length ? "" : " / códigos originais"}</h4>${tabSim}</div>` : ""}`;
+    ${tabOrig ? `<div class="msec"><h4>Códigos originais (${p.o.length})</h4>${tabOrig}</div>` : ""}
+    ${tabSim ? `<div class="msec"><h4>Produtos similares</h4>${tabSim}</div>` : ""}`;
   modal._p = p; modal.classList.add("aberto"); document.body.classList.add("travado");
   document.getElementById("fechar").focus();
 }
