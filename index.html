@@ -646,6 +646,7 @@ footer { background: var(--rodape); color: #b9c3d1; padding: 56px 0 24px; font-s
 <script src="dados/pecas-3.js?v=1"></script>
 <script src="dados/pecas-4.js?v=1"></script>
 <script src="dados/pecas-5.js?v=1"></script>
+<script src="dados/pecas-6.js?v=1"></script>
 <script>
 /* ===== DADOS DA LOJA ===== */
 const LOJA = {
@@ -675,7 +676,8 @@ const FABRICANTES = [
   { m: "Permak", t: "Molduras de painel para multimídia" },
   { m: "Iguaçu", t: "Sensores de temperatura e cebolões" },
   { m: "Unifap", t: "Porta-escovas, planetárias, garfos e polias" },
-  { m: "BZM", t: "Impulsores de partida (bendix) e polias de roda livre" }
+  { m: "BZM", t: "Impulsores de partida (bendix) e polias de roda livre" },
+  { m: "First Option", t: "Centrais multimídia" }
 ];
 const ICO = {
   nivel: '<path d="M7 3h10v18H7z"/><path d="M7 14h10M10 17h4"/><path d="M12 6v5"/>',
@@ -737,7 +739,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<":
 function codigo(p) {
   if (p.m === "VP") return p.c.startsWith("VP") ? "VP " + p.c.slice(2) : "VP " + p.c;
   if (p.m === "Diretec") return "DTC " + p.c.slice(3);
-  if (p.m === "Marflex" || p.m === "Eletricway" || p.m === "Tiger Auto" || p.m === "Gauss" || p.m === "Hikari" || p.m === "Sulcarbon" || p.m === "D'Paula" || p.m === "LCG" || p.m === "Permak" || p.m === "Iguaçu" || p.m === "Unifap" || p.m === "BZM") return p.c;
+  if (p.m === "Marflex" || p.m === "Eletricway" || p.m === "Tiger Auto" || p.m === "Gauss" || p.m === "Hikari" || p.m === "Sulcarbon" || p.m === "D'Paula" || p.m === "LCG" || p.m === "Permak" || p.m === "Iguaçu" || p.m === "Unifap" || p.m === "BZM" || p.m === "First Option") return p.c;
   return "TC " + p.c.slice(2);
 }
 const linkZap = msg => "https://wa.me/" + LOJA.whatsapp + "?text=" + encodeURIComponent(msg);
