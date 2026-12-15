@@ -641,13 +641,13 @@ footer { background: var(--rodape); color: #b9c3d1; padding: 56px 0 24px; font-s
 
 <a class="btn btn-zap flutua js-zap" href="#" target="_blank" rel="noopener" aria-label="Solicitar orçamento no WhatsApp"><svg class="i" style="width:22px;height:22px"><use href="#zap"/></svg><span class="txt">Solicitar orçamento</span></a>
 
-<script src="dados/pecas-1.js?v=2"></script>
+<script src="dados/pecas-1.js?v=3"></script>
 <script src="dados/pecas-2.js?v=1"></script>
 <script src="dados/pecas-3.js?v=1"></script>
 <script src="dados/pecas-4.js?v=1"></script>
 <script src="dados/pecas-5.js?v=1"></script>
 <script src="dados/pecas-6.js?v=1"></script>
-<script src="dados/pecas-7.js?v=1"></script>
+<script src="dados/pecas-7.js?v=3"></script>
 <script>
 /* ===== DADOS DA LOJA ===== */
 const LOJA = {
@@ -750,7 +750,7 @@ const fotoG = (p, im) => { im = im || p.i; return Array.isArray(im) ? `<div clas
 const foto = (p, extra) => typeof p.i === "string" ? `<img class="ft-img" src="${p.i}" alt="${esc(p.l + " " + codigo(p))}" loading="lazy" style="${extra || ""}">` : p.i ? `<div class="sp" role="img" aria-label="${esc(p.l + " " + codigo(p))}" style="background-image:url(fotos/lote-${String(p.i[0]).padStart(2, "0")}.webp);background-position:${(p.i[1] % 8) * 100 / 7}% ${Math.floor(p.i[1] / 8) * 100 / 4}%${extra || ""}"></div>` : "";
 
 PECAS.forEach(p => {
-  p.busca = semAcento([p.m, p.c, p.c.replace(/^VP|^TC|^DTC|^M/, ""), codigo(p), p.l, p.b.join(" "), p.o.join(" "), (p.ar || []).map(x => x + " " + x.replace(/[\s.\-]/g, "")).join(" "), p.d, p.x.join(" "), p.k.join(" "), p.sb || "", (p.e || []).map(x => x[1]).join(" "), p.a.map(x => x[0] + " " + x[1].join(" ")).join(" ")].join(" "));
+  p.busca = semAcento([p.m, p.c, p.c.replace(/^VP|^TC|^DTC|^M/, ""), codigo(p), p.l, p.b.join(" "), p.o.join(" "), (p.ar || []).map(x => x + " " + x.replace(/[\s.\-]/g, "")).join(" "), p.d, p.x.join(" "), p.k.join(" "), p.sb || "", (p.e || []).map(x => x[1]).join(" "), (p.s || []).map(x => x[1] + " " + String(x[1]).replace(/[\s.\-]/g, "")).join(" "), p.a.map(x => x[0] + " " + x[1].join(" ")).join(" ")].join(" "));
 });
 
 /* Contatos */
