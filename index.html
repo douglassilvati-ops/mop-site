@@ -143,7 +143,9 @@ h2 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.15; font-weight: 800; m
 .chip[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: #fff; }
 .chip .n { opacity: .65; margin-left: 4px; font-variant-numeric: tabular-nums; }
 .sel { font: inherit; font-size: 14px; font-weight: 500; padding: 7px 34px 7px 14px; border-radius: 999px; border: 1.5px solid var(--linha); background: #fff; color: var(--texto); }
-.sels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+.sels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.sels .limpar { grid-column: 1 / -1; justify-self: end; }
+.aviso-ve { margin: 2px 0 8px; font-size: 12px; font-weight: 600; color: #9a6400; background: #fff4dc; border-radius: 6px; padding: 3px 8px; display: inline-block; }
 .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .cb { position: relative; }
 .sels .cb .sel { cursor: text; }
@@ -163,7 +165,7 @@ h2 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.15; font-weight: 800; m
 .limpar { font: inherit; font-size: 14px; font-weight: 600; color: var(--azul); background: none; border: 0; padding: 12px 6px; cursor: pointer; white-space: nowrap; }
 .limpar:hover { text-decoration: underline; }
 .limpar[hidden] { display: none; }
-@media (max-width: 760px) { .sels { grid-template-columns: 1fr 1fr; } .sels .campo:first-child { grid-column: 1 / -1; } .limpar { grid-column: 1 / -1; justify-self: start; padding: 2px 4px; } }
+@media (max-width: 760px) { .sels { grid-template-columns: 1fr 1fr; } .limpar { grid-column: 1 / -1; justify-self: start; padding: 2px 4px; } }
 .ativo { display: inline-flex; align-items: center; gap: 8px; background: var(--amarelo); color: #2b2205; font-weight: 600; font-size: 13.5px; padding: 6px 8px 6px 14px; border-radius: 999px; border: 0; cursor: pointer; font-family: var(--fonte); }
 .ativo span { background: rgba(0,0,0,.12); border-radius: 999px; width: 20px; height: 20px; display: grid; place-items: center; font-size: 12px; }
 .ativo[hidden] { display: none; }
@@ -440,6 +442,9 @@ footer { background: var(--rodape); color: #b9c3d1; padding: 56px 0 24px; font-s
         <div class="campo"><label for="cbGrupo">Tipo de peça</label><div class="cb"><input id="cbGrupo" class="sel" type="text" placeholder="Todos" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lsGrupo"><ul class="cb-lista" id="lsGrupo" role="listbox" hidden></ul></div></div>
         <div class="campo"><label for="cbFab">Marca da peça</label><div class="cb"><input id="cbFab" class="sel" type="text" placeholder="Todas" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lsFab"><ul class="cb-lista" id="lsFab" role="listbox" hidden></ul></div></div>
         <div class="campo"><label for="cbMont">Montadora</label><div class="cb"><input id="cbMont" class="sel" type="text" placeholder="Todas" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lsMont"><ul class="cb-lista" id="lsMont" role="listbox" hidden></ul></div></div>
+        <div class="campo"><label for="cbModelo">Modelo do carro</label><div class="cb"><input id="cbModelo" class="sel" type="text" placeholder="Todos" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lsModelo"><ul class="cb-lista" id="lsModelo" role="listbox" hidden></ul></div></div>
+        <div class="campo"><label for="cbAno">Ano</label><div class="cb"><input id="cbAno" class="sel" type="text" placeholder="Todos" autocomplete="off" inputmode="numeric" role="combobox" aria-expanded="false" aria-controls="lsAno"><ul class="cb-lista" id="lsAno" role="listbox" hidden></ul></div></div>
+        <div class="campo"><label for="cbMotor">Motor</label><div class="cb"><input id="cbMotor" class="sel" type="text" placeholder="Todos" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lsMotor"><ul class="cb-lista" id="lsMotor" role="listbox" hidden></ul></div></div>
         <button type="button" class="limpar" id="limpar" hidden>✕ Limpar filtros</button>
       </div>
     </div>
@@ -647,7 +652,7 @@ footer { background: var(--rodape); color: #b9c3d1; padding: 56px 0 24px; font-s
 <script src="dados/pecas-4.js?v=1"></script>
 <script src="dados/pecas-5.js?v=1"></script>
 <script src="dados/pecas-6.js?v=1"></script>
-<script src="dados/pecas-7.js?v=3"></script><script src="dados/pecas-8.js?v=1"></script>
+<script src="dados/pecas-7.js?v=3"></script>
 <script>
 /* ===== DADOS DA LOJA ===== */
 const LOJA = {
@@ -679,11 +684,6 @@ const FABRICANTES = [
   { m: "Unifap", t: "Porta-escovas, planetárias, garfos e polias" },
   { m: "BZM", t: "Impulsores de partida (bendix) e polias de roda livre" },
   { m: "First Option", t: "Centrais multimídia" },
-  { m: "ZWF", t: "Induzidos de motor de partida" },
-  { m: "Vitória", t: "Induzidos, estatores e rotores" },
-  { m: "JR", t: "Induzidos, estatores e rotores" },
-  { m: "Sincar", t: "Induzidos, estatores e rotores" },
-  { m: "Munhoz", t: "Induzidos" },
   { m: "Rainha das Sete", t: "Chicotes, soquetes, lanternas e terminais" }
 ];
 const ICO = {
@@ -732,9 +732,6 @@ const GRUPOS = [
   { n: "Travas e vidros", i: "trava", l: ["Kit trava elétrica", "Trava elétrica", "Motor da trava elétrica", "Motor para vidro elétrico"] },
   { n: "Som e acessórios", i: "som", l: ["Som e Acessórios", "Moldura de painel", "Rádio", "Central multimidia", "Câmera de ré", "Monitor LCD", "Sensor de estacionamento", "Acendedor de cigarros", "Buzina"] },
   { n: "Válvulas e vedação", i: "valv", l: ["Válvula Solenoide", "Guarnição", "Porca de Fixação"] },
-  { n: "Induzidos de motor de partida", i: "raio", l: ["Induzido"] },
-  { n: "Estatores de alternador", i: "raio", l: ["Estator"] },
-  { n: "Rotores de alternador", i: "raio", l: ["Rotor"] },
   { n: "Linha pesada", i: "cam", pesada: true },
   { n: "Peças variadas", i: "caixa", l: ["Peças Variadas"] }
 ];
@@ -749,7 +746,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<":
 function codigo(p) {
   if (p.m === "VP") return p.c.startsWith("VP") ? "VP " + p.c.slice(2) : "VP " + p.c;
   if (p.m === "Diretec") return "DTC " + p.c.slice(3);
-  if (p.m === "Marflex" || p.m === "Eletricway" || p.m === "Tiger Auto" || p.m === "Gauss" || p.m === "Hikari" || p.m === "Sulcarbon" || p.m === "D'Paula" || p.m === "LCG" || p.m === "Permak" || p.m === "Iguaçu" || p.m === "Unifap" || p.m === "BZM" || p.m === "First Option" || p.m === "Rainha das Sete" || ["ZWF", "Vitória", "JR", "Sincar", "Munhoz"].includes(p.m)) return p.c;
+  if (p.m === "Marflex" || p.m === "Eletricway" || p.m === "Tiger Auto" || p.m === "Gauss" || p.m === "Hikari" || p.m === "Sulcarbon" || p.m === "D'Paula" || p.m === "LCG" || p.m === "Permak" || p.m === "Iguaçu" || p.m === "Unifap" || p.m === "BZM" || p.m === "First Option" || p.m === "Rainha das Sete") return p.c;
   return "TC " + p.c.slice(2);
 }
 const linkZap = msg => "https://wa.me/" + LOJA.whatsapp + "?text=" + encodeURIComponent(msg);
@@ -782,7 +779,38 @@ document.getElementById("zapRod").textContent = "WhatsApp " + LOJA.whatsappTexto
 /* Estado dos filtros */
 let fabAtivo = "", catAtiva = "Todas", grupo = null, marcaAtiva = "", limite = 24;
 const passaGrupo = p => !grupo || (grupo.pesada ? p.p : grupo.l.includes(p.l));
-const base = p => (!fabAtivo || p.m === fabAtivo) && passaGrupo(p) && (!marcaAtiva || p.b.includes(marcaAtiva));
+let modeloAtivo = "", anoAtivo = "", motorAtivo = "", VE = null, veOk = null, veNota = null, veCarregando = false;
+const passaVe = p => !veOk || veOk.has(p.m + "|" + p.c);
+// linhas em que o motor muda a peça; nas outras (vidro, seta, lanterna, chicote...) o motor não importa
+const MOTOR_IMPORTA = new Set(["Atuador da marcha lenta", "Automático de motor de partida", "Bico injetor", "Bobina de ignição", "Cabo de ignição", "Cachimbo de vela", "Cebolão do radiador", "Corpo de borboleta (TBI)", "Diodo", "Eletroventilador", "Engrenagem planetária", "Escova de carvão", "Flange de Combustível", "Garfo do motor de partida", "Impulsor de partida (bendix)", "Interruptor de Pressão do Óleo", "Kit reparo de porta-escovas", "Módulo de ignição", "Motor do eletroventilador", "Polia de roda livre", "Polia do alternador", "Ponte retificadora", "Porta-escova do alternador", "Porta-escovas", "Regulador de pressão", "Regulador de voltagem", "Reparo de garfo", "Reparo de planetária", "Resistência", "Resistência do eletroventilador", "Rolamentos", "Sensor MAP", "Sensor de Nível", "Sensor de detonação", "Sensor de fase", "Sensor de partida a frio", "Sensor de posição da borboleta", "Sensor de rotação", "Sensor de temperatura da água", "Sensor de temperatura do ar", "Sensor de velocidade", "Sensor do marcador de temperatura", "Sonda Lambda", "Termo-interruptor de advertência", "Termo-interruptor duplex", "Triodo", "Vela de ignição", "Válvula Solenoide"]);
+const motorImporta = key => { const p = PORK[key]; return !p || MOTOR_IMPORTA.has(p.l); };
+const base = p => (!fabAtivo || p.m === fabAtivo) && passaGrupo(p) && (!marcaAtiva || p.b.includes(marcaAtiva)) && passaVe(p);
+function carregaVE() {
+  if (VE || veCarregando) return; veCarregando = true;
+  fetch("dados/veiculos.json?v=1").then(r => r.json()).then(d => {
+    d.n = {};
+    for (const mo in d.v) { d.n[mo] = {}; for (const md in d.v[mo]) d.n[mo][md] = new Set(d.v[mo][md].map(x => x[0])).size; }
+    VE = d; atualiza();
+    const f = document.activeElement; if (f && /^cb(Modelo|Motor)$/.test(f.id)) f.dispatchEvent(new Event("input"));
+  }).catch(() => { veCarregando = false; });
+}
+function linhasVe(cb) {
+  const monts = marcaAtiva ? [marcaAtiva] : Object.keys(VE.v);
+  for (const mo of monts) { const D = VE.v[mo]; if (!D) continue;
+    for (const md of (modeloAtivo ? [modeloAtivo] : Object.keys(D))) { const L = D[md]; if (L) for (const r of L) cb(r); } }
+}
+function calcVE() {
+  if (!(modeloAtivo || anoAtivo || motorAtivo)) { veOk = null; return; }
+  if (!VE) { veOk = null; carregaVE(); return; }
+  const ano = +anoAtivo, set = new Set(), nota = new Map();
+  linhasVe(([k, a, b, m]) => {
+    const key = VE.k[k], mi = motorImporta(key);
+    if (ano && a && (ano < a || ano > b)) return; if (motorAtivo && mi && m && m !== motorAtivo) return;
+    const n = (ano && a ? 2 : 0) + (motorAtivo && (m || !mi) ? 1 : 0);
+    set.add(key); if (!(nota.get(key) >= n)) nota.set(key, n);
+  });
+  veOk = set; veNota = nota;
+}
 
 /* Categorias */
 document.getElementById("cats").innerHTML = GRUPOS.map((g, k) => {
@@ -829,6 +857,8 @@ function combo(id, opcoes, atual, escolhe) {
     const termo = semAcento(inp.value.trim());
     const filtra = termo && termo !== semAcento(atual().t);
     itens = opcoes().filter(o => !filtra || semAcento(o.t).includes(termo));
+    if (filtra) itens = itens.map((o, k) => [o, k]).sort((x, y) => (semAcento(x[0].t).startsWith(termo) ? 0 : 1) - (semAcento(y[0].t).startsWith(termo) ? 0 : 1) || x[1] - y[1]).map(x => x[0]);
+    itens = itens.slice(0, 300);
     foco = filtra && itens.length ? (itens[0].v === "" && itens.length > 1 ? 1 : 0) : -1;
     desenhaLista(filtra ? termo : "");
     ls.hidden = false; inp.setAttribute("aria-expanded", "true");
@@ -864,11 +894,34 @@ const cbs = [
   combo("cbMont",
     () => [{ v: "", t: "Todas" }, ...MONTADORAS.map(m => ({ v: m, t: nomeMont(m), n: PECAS.filter(p => p.b.includes(m) && (!fabAtivo || p.m === fabAtivo) && passaGrupo(p)).length })).filter(o => o.n)],
     () => ({ v: marcaAtiva, t: marcaAtiva ? nomeMont(marcaAtiva) : "" }),
-    v => { marcaAtiva = v; })
+    v => { if (v !== marcaAtiva) { modeloAtivo = ""; motorAtivo = ""; } marcaAtiva = v; }),
+  combo("cbModelo",
+    () => {
+      if (!VE) { carregaVE(); return [{ v: "", t: "Carregando modelos…" }]; }
+      let ops = [];
+      if (marcaAtiva) ops = Object.keys(VE.v[marcaAtiva] || {}).map(md => ({ v: marcaAtiva + "\u0001" + md, t: md, n: VE.n[marcaAtiva][md] }));
+      else for (const mo in VE.v) if (MONTADORAS.includes(mo)) for (const md in VE.v[mo]) ops.push({ v: mo + "\u0001" + md, t: md + " · " + nomeMont(mo), n: VE.n[mo][md] });
+      return [{ v: "", t: "Todos" }, ...ops.sort((a, b) => b.n - a.n)];
+    },
+    () => ({ v: modeloAtivo ? marcaAtiva + "\u0001" + modeloAtivo : "", t: modeloAtivo }),
+    v => { if (!v) { modeloAtivo = ""; motorAtivo = ""; return; } const [mo, md] = v.split("\u0001"); marcaAtiva = mo; modeloAtivo = md; motorAtivo = ""; }),
+  combo("cbAno",
+    () => { const ops = [{ v: "", t: "Todos" }]; for (let y = new Date().getFullYear() + 1; y >= 1950; y--) ops.push({ v: String(y), t: String(y) }); return ops; },
+    () => ({ v: anoAtivo, t: anoAtivo }),
+    v => { anoAtivo = v; carregaVE(); }),
+  combo("cbMotor",
+    () => {
+      if (!VE) { carregaVE(); return [{ v: "", t: "Carregando…" }]; }
+      const cont = new Map(), ano = +anoAtivo;
+      linhasVe(([k, a, b, m]) => { if (!m || (ano && a && (ano < a || ano > b))) return; if (!cont.has(m)) cont.set(m, new Set()); cont.get(m).add(k); });
+      return [{ v: "", t: "Todos" }, ...[...cont].sort((x, y) => parseFloat(x[0]) - parseFloat(y[0])).map(([m, s]) => ({ v: m, t: m, n: s.size }))];
+    },
+    () => ({ v: motorAtivo, t: motorAtivo }),
+    v => { motorAtivo = v; })
 ];
-const temFiltro = () => !!(grupo || fabAtivo || marcaAtiva || q.value.trim());
+const temFiltro = () => !!(grupo || fabAtivo || marcaAtiva || modeloAtivo || anoAtivo || motorAtivo || q.value.trim());
 function desenhaFiltros() { cbs.forEach(m => m()); btLimpar.hidden = !temFiltro(); }
-btLimpar.addEventListener("click", () => { grupo = null; fabAtivo = ""; marcaAtiva = ""; catAtiva = "Todas"; q.value = ""; limite = 24; atualiza(); });
+btLimpar.addEventListener("click", () => { grupo = null; fabAtivo = ""; marcaAtiva = ""; modeloAtivo = ""; anoAtivo = ""; motorAtivo = ""; catAtiva = "Todas"; q.value = ""; limite = 24; atualiza(); });
 q.addEventListener("input", () => { limite = 24; desenha(); btLimpar.hidden = !temFiltro(); });
 document.getElementById("mais").addEventListener("click", () => { limite += 24; desenha(); });
 
@@ -876,6 +929,13 @@ document.getElementById("mais").addEventListener("click", () => { limite += 24; 
 const CORES = { azul: "#1f5fd1", rosa: "#f2a7c3", verde: "#2e9e4f", vermelho: "#d8262e", amarelo: "#f5cf1d", marrom: "#7a4a24", preto: "#1b1b1b", cinza: "#9aa0a6", violeta: "#7b3fb0", lilas: "#c39be3", "lilás": "#c39be3", laranja: "#f07f1a", caramelo: "#c98b4a", natural: "#efe9dc", branco: "#ffffff", transparente: "#eef3f8", dourado: "#d4af37" };
 const corDe = p => { const e = (p.e || []).find(x => /^cor$/i.test(x[0])); return e ? e[1] : ""; };
 const corHtml = c => { const h = CORES[semAcento(c).toLowerCase()] || CORES[c.toLowerCase()]; return h ? `<span class="corfus"><i style="background:${h}"></i>${esc(c)}</span>` : esc(c); };
+function avisoVe(p) {
+  if (!veOk || !(anoAtivo || motorAtivo)) return "";
+  const n = veNota.get(p.m + "|" + p.c) || 0, semAno = anoAtivo && !(n & 2), semMot = motorAtivo && !(n & 1);
+  if (!semAno && !semMot) return "";
+  const t = semAno && semMot ? "Ano e motor não informados" : semAno ? "Ano não informado" : "Motor não informado";
+  return `<p class="aviso-ve" title="O fabricante não informa este dado. Confirme com a gente no WhatsApp.">⚠ ${t} pelo fabricante</p>`;
+}
 function cartao(p, idx) {
   const msg = `Olá! Gostaria de um orçamento do item ${p.l} ${codigo(p)} (${p.m})${p.o.length ? ", cód. original " + p.o[0] : ""}. Tem disponível?`;
   const vis = marcaAtiva ? p.a.filter(x => x[0] === marcaAtiva) : p.a;
@@ -888,7 +948,7 @@ function cartao(p, idx) {
   return `<article class="peca">
     <div class="foto">${foto(p)}<span class="tag">${esc(p.l)}</span>${p.p ? '<span class="tag pes">Linha pesada</span>' : ""}</div>
     <div class="info">
-      <h3>${esc(p.l)} ${esc(codigo(p))}</h3>
+      <h3>${esc(p.l)} ${esc(codigo(p))}</h3>${avisoVe(p)}
       <dl class="dl">
         <dt>Fabricante:</dt><dd>${esc(p.m)}</dd>
         <dt>Aplicação:</dt><dd><span class="cl">${esc(aplic)}</span></dd>
@@ -986,6 +1046,7 @@ function desenha() {
     const pts = new Map(lista.map(p => [p, termos.reduce((s, t) => s + nota(p, t), 0)]));
     lista = lista.map((p, k) => [p, k]).sort((a, b) => pts.get(b[0]) - pts.get(a[0]) || a[1] - b[1]).map(x => x[0]);
   }
+  else if (veOk && (anoAtivo || motorAtivo)) lista = lista.map((p, k) => [p, k, veNota.get(p.m + "|" + p.c) || 0]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(x => x[0]);
   else if (lista.length === PECAS.length) lista = vitrine();
   document.getElementById("contagem").textContent = lista.length === 1 ? "1 peça encontrada" : lista.length.toLocaleString("pt-BR") + " peças encontradas";
   const grade = document.getElementById("grade"), mais = document.getElementById("mais");
@@ -998,7 +1059,7 @@ function desenha() {
   mais.hidden = lista.length <= limite;
   mais.textContent = `Mostrar mais peças (${(lista.length - limite).toLocaleString("pt-BR")} restantes)`;
 }
-function atualiza() { desenhaFiltros(); desenha(); }
+function atualiza() { calcVE(); desenhaFiltros(); desenha(); }
 atualiza();
 </script>
 </body>
