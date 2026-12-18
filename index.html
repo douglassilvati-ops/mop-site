@@ -655,7 +655,7 @@ footer { background: var(--rodape); color: #b9c3d1; padding: 56px 0 24px; font-s
 <script src="dados/pecas-5.js?v=1"></script>
 <script src="dados/pecas-6.js?v=1"></script>
 <script src="dados/pecas-7.js?v=3"></script>
-<script src="dados/pecas-8.js?v=2"></script>
+<script src="dados/pecas-8.js?v=3"></script>
 <script>
 /* ===== DADOS DA LOJA ===== */
 const LOJA = {
@@ -791,7 +791,7 @@ const motorImporta = key => { const p = PORK[key]; return !p || MOTOR_IMPORTA.ha
 const base = p => (!fabAtivo || p.m === fabAtivo) && passaGrupo(p) && (!marcaAtiva || p.b.includes(marcaAtiva)) && passaVe(p);
 function carregaVE() {
   if (VE || veCarregando) return; veCarregando = true;
-  fetch("dados/veiculos.json?v=3").then(r => r.json()).then(d => {
+  fetch("dados/veiculos.json?v=4").then(r => r.json()).then(d => {
     d.n = {};
     for (const mo in d.v) { d.n[mo] = {}; for (const md in d.v[mo]) d.n[mo][md] = new Set(d.v[mo][md].map(x => x[0])).size; }
     VE = d; atualiza();
