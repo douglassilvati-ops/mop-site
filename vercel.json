@@ -1,5 +1,5 @@
 {
-  "buildCommand": "tar -xzf conv.tgz && rm conv.tgz",
+  "buildCommand": "tar -xzf conv.tgz && tar -xzf conv_zwf.tgz && rm conv.tgz conv_zwf.tgz",
   "outputDirectory": ".",
   "headers": [
     {
