@@ -1,6 +1,4 @@
 {
-  "buildCommand": "tar -xzf conv.tgz && tar -xzf conv_zwf.tgz && rm conv.tgz conv_zwf.tgz",
-  "outputDirectory": ".",
   "headers": [
     {
       "source": "/(.*)",
@@ -34,6 +32,13 @@
           "value": "same-origin"
         }
       ]
+    }
+  ],
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/peca/:slug",
+      "destination": "/peca.html"
     }
   ]
 }
